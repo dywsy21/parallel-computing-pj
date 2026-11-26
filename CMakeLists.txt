@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+project(parallel_computing_pj LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+find_package(Threads REQUIRED)
+
+option(PJ_NATIVE "Tune the binaries for the CPU they are built on" OFF)
+
+add_executable(merge_sort src/merge_sort.cpp)
+add_executable(matrix_multiply src/matrix_multiply.cpp)
+foreach(target IN ITEMS merge_sort matrix_multiply)
+    target_link_libraries(${target} PRIVATE Threads::Threads)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    if(PJ_NATIVE)
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+            target_compile_options(${target} PRIVATE -mcpu=native)
+        else()
+            target_compile_options(${target} PRIVATE -march=native)
+        endif()
+    endif()
+endforeach()
